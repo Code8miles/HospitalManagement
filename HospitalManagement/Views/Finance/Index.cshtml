@@ -1,0 +1,408 @@
+﻿@model IEnumerable<HospitalManagement.DTOs.FinanceDto>
+
+@{
+    ViewData["Title"] = "Finance Records";
+    var records = Model.ToList();
+}
+
+<style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        background: #080c10;
+        color: #e2e8f0;
+        font-family: 'DM Mono', monospace;
+        min-height: 100vh;
+    }
+
+    .page-wrapper {
+        min-height: 100vh;
+        background:
+            radial-gradient(ellipse 80% 50% at 20% -10%, rgba(0,200,180,0.08) 0%, transparent 60%),
+            radial-gradient(ellipse 60% 40% at 90% 110%, rgba(0,120,255,0.06) 0%, transparent 60%),
+            #080c10;
+        padding: 48px 24px;
+    }
+
+    .list-shell { max-width: 1200px; margin: 0 auto; }
+
+    .page-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-bottom: 32px;
+        flex-wrap: wrap;
+        gap: 20px;
+        animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .form-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: #00c8b4;
+        margin-bottom: 12px;
+    }
+
+    .form-badge::before {
+        content: '';
+        display: block;
+        width: 6px; height: 6px;
+        background: #00c8b4;
+        border-radius: 50%;
+        box-shadow: 0 0 8px #00c8b4;
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .page-title {
+        font-family: 'Syne', sans-serif;
+        font-size: clamp(28px, 5vw, 42px);
+        font-weight: 800;
+        color: #f1f5f9;
+        letter-spacing: -0.03em;
+    }
+
+    .page-title span { color: #00c8b4; }
+    .record-count { font-size: 12px; color: #334155; margin-top: 6px; }
+
+    /* Summary cards */
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+        margin-bottom: 28px;
+        animation: slideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .summary-card {
+        background: rgba(15, 23, 35, 0.9);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 14px;
+        padding: 20px 24px;
+        backdrop-filter: blur(20px);
+    }
+
+    .summary-label {
+        font-size: 10px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+
+    .summary-value {
+        font-family: 'Syne', sans-serif;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+    }
+
+    .summary-value.teal { color: #00c8b4; }
+    .summary-value.red  { color: #f87171; }
+    .summary-value.gold { color: #fbbf24; }
+    .summary-value.white { color: #f1f5f9; }
+
+    .btn-create {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 13px 24px;
+        background: #00c8b4;
+        color: #080c10;
+        font-family: 'Syne', sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .btn-create:hover {
+        background: #00e5cf;
+        transform: translateY(-1px);
+        box-shadow: 0 8px 24px rgba(0,200,180,0.3);
+        color: #080c10;
+        text-decoration: none;
+    }
+
+    .table-card {
+        background: rgba(15, 23, 35, 0.9);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 20px;
+        overflow-x: auto;
+        backdrop-filter: blur(20px);
+        box-shadow: 0 0 0 1px rgba(0,200,180,0.05), 0 24px 80px rgba(0,0,0,0.5);
+        animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+        animation-delay: 0.05s;
+    }
+
+    @@keyframes slideUp {
+        from { opacity: 0; transform: translateY(24px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .fin-table { width: 100%; border-collapse: collapse; min-width: 900px; }
+
+    .fin-table thead tr { border-bottom: 1px solid rgba(255,255,255,0.06); }
+
+    .fin-table thead th {
+        padding: 16px 20px;
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #334155;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .fin-table tbody tr {
+        border-bottom: 1px solid rgba(255,255,255,0.03);
+        transition: background 0.15s ease;
+    }
+
+    .fin-table tbody tr:last-child { border-bottom: none; }
+    .fin-table tbody tr:hover { background: rgba(255,255,255,0.025); }
+
+    .fin-table td {
+        padding: 16px 20px;
+        font-size: 13px;
+        color: #94a3b8;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .patient-name {
+        font-size: 14px;
+        font-weight: 500;
+        color: #e2e8f0;
+    }
+
+    .amount {
+        font-family: 'Syne', sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .amount.total  { color: #f1f5f9; }
+    .amount.paid   { color: #00c8b4; }
+    .amount.balance.outstanding { color: #f87171; }
+    .amount.balance.settled     { color: #00c8b4; }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 99px;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+    }
+
+    .status-badge.paid {
+        background: rgba(0,200,180,0.1);
+        border: 1px solid rgba(0,200,180,0.2);
+        color: #00c8b4;
+    }
+
+    .status-badge.outstanding {
+        background: rgba(248,113,113,0.1);
+        border: 1px solid rgba(248,113,113,0.2);
+        color: #f87171;
+    }
+
+    .status-badge::before {
+        content: '';
+        width: 5px; height: 5px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .action-group { display: flex; align-items: center; gap: 6px; }
+
+    .btn-view, .btn-edit-sm, .btn-delete {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 14px;
+        font-family: 'DM Mono', monospace;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        border-radius: 8px;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .btn-view {
+        background: rgba(255,255,255,0.05);
+        color: #94a3b8;
+        border: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .btn-view:hover {
+        background: rgba(255,255,255,0.09);
+        color: #e2e8f0;
+        text-decoration: none;
+    }
+
+    .btn-edit-sm {
+        background: rgba(0,200,180,0.1);
+        color: #00c8b4;
+        border: 1px solid rgba(0,200,180,0.2);
+    }
+
+    .btn-edit-sm:hover {
+        background: rgba(0,200,180,0.18);
+        color: #00e5cf;
+        text-decoration: none;
+    }
+
+    .btn-delete {
+        background: rgba(248,113,113,0.08);
+        color: #f87171;
+        border: 1px solid rgba(248,113,113,0.15);
+    }
+
+    .btn-delete:hover { background: rgba(248,113,113,0.15); color: #fca5a5; }
+
+    .empty-state { padding: 64px 32px; text-align: center; }
+    .empty-icon  { font-size: 40px; margin-bottom: 16px; opacity: 0.3; }
+    .empty-text  {
+        font-family: 'Syne', sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+    .empty-sub { font-size: 12px; color: #1e293b; }
+</style>
+
+<div class="page-wrapper">
+    <div class="list-shell">
+
+        <div class="page-header">
+            <div>
+                <div class="form-badge">Finance Management</div>
+                <h1 class="page-title">Finance <span>Records</span></h1>
+                <p class="record-count">@records.Count() record@(records.Count() != 1 ? "s" : "") found</p>
+            </div>
+            <a asp-action="Create" class="btn-create">
+                <span style="font-size:18px;line-height:1">+</span> New Record
+            </a>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="summary-label">Total Billed</div>
+                <div class="summary-value white">@records.Sum(r => r.TotalBill).ToString("C")</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Total Paid</div>
+                <div class="summary-value teal">@records.Sum(r => r.AmountPaid).ToString("C")</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Total Outstanding</div>
+                <div class="summary-value red">@records.Sum(r => r.Balance).ToString("C")</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Fully Paid</div>
+                <div class="summary-value teal">@records.Count(r => r.Status == "Paid")</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Outstanding</div>
+                <div class="summary-value gold">@records.Count(r => r.Status == "Outstanding")</div>
+            </div>
+        </div>
+
+        <div class="table-card">
+            @if (!records.Any())
+            {
+                <div class="empty-state">
+                    <div class="empty-icon">💳</div>
+                    <div class="empty-text">No finance records</div>
+                    <div class="empty-sub">Add your first record to get started.</div>
+                </div>
+            }
+            else
+            {
+                <table class="fin-table">
+                    <thead>
+                        <tr>
+                            <th>Patient Name</th>
+                            <th>Contact</th>
+                            <th>Address</th>
+                            <th>Total Bill</th>
+                            <th>Amount Paid</th>
+                            <th>Balance</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var record in records)
+                        {
+                            <tr>
+                                <td><span class="patient-name">@record.Name</span></td>
+                                <td>@record.Contact</td>
+                                <td>@record.Address</td>
+                                <td><span class="amount total">@record.TotalBill.ToString("C")</span></td>
+                                <td><span class="amount paid">@record.AmountPaid.ToString("C")</span></td>
+                                <td>
+                                    <span class="amount balance @(record.Balance > 0 ? "outstanding" : "settled")">
+                                        @record.Balance.ToString("C")
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-badge @(record.Status == "Paid" ? "paid" : "outstanding")">
+                                        @record.Status
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="action-group">
+                                        <a asp-action="Detail" asp-route-id="@record.Id" class="btn-view">View</a>
+                                        <a asp-action="Edit" asp-route-id="@record.Id" class="btn-edit-sm">Edit</a>
+                                        <form asp-action="Delete" asp-route-id="@record.Id" method="post" style="display:inline;">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn-delete" data-name="@record.Name">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.btn-delete').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            var name = this.getAttribute('data-name');
+            if (!confirm('Delete record for ' + name + '? This cannot be undone.')) {
+                e.preventDefault();
+            }
+        });
+    });
+</script>

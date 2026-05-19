@@ -1,0 +1,333 @@
+﻿@model HospitalManagement.DTOs.FinanceDto
+
+@{
+    ViewData["Title"] = "Finance Details";
+}
+
+<style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        background: #080c10;
+        color: #e2e8f0;
+        font-family: 'DM Mono', monospace;
+        min-height: 100vh;
+    }
+
+    .page-wrapper {
+        min-height: 100vh;
+        background:
+            radial-gradient(ellipse 80% 50% at 20% -10%, rgba(0,200,180,0.08) 0%, transparent 60%),
+            radial-gradient(ellipse 60% 40% at 90% 110%, rgba(0,120,255,0.06) 0%, transparent 60%),
+            #080c10;
+        padding: 48px 24px;
+    }
+
+    .detail-shell { max-width: 680px; margin: 0 auto; }
+
+    .page-header { margin-bottom: 40px; }
+
+    .form-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: #00c8b4;
+        margin-bottom: 16px;
+    }
+
+    .form-badge::before {
+        content: '';
+        display: block;
+        width: 6px; height: 6px;
+        background: #00c8b4;
+        border-radius: 50%;
+        box-shadow: 0 0 8px #00c8b4;
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .page-title {
+        font-family: 'Syne', sans-serif;
+        font-size: clamp(28px, 5vw, 42px);
+        font-weight: 800;
+        color: #f1f5f9;
+        letter-spacing: -0.03em;
+    }
+
+    .page-title span { color: #00c8b4; }
+
+    /* Hero billing card */
+    .billing-hero {
+        background: rgba(15,23,35,0.9);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 20px;
+        padding: 32px;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 24px;
+        margin-bottom: 16px;
+        backdrop-filter: blur(20px);
+        box-shadow: 0 0 0 1px rgba(0,200,180,0.05), 0 24px 80px rgba(0,0,0,0.5);
+        animation: slideUp 0.4s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    @@keyframes slideUp {
+        from { opacity: 0; transform: translateY(24px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .billing-item { display: flex; flex-direction: column; gap: 6px; }
+
+    .billing-label {
+        font-size: 10px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: #334155;
+    }
+
+    .billing-value {
+        font-family: 'Syne', sans-serif;
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+    }
+
+    .billing-value.total   { color: #f1f5f9; }
+    .billing-value.paid    { color: #00c8b4; }
+    .billing-value.balance { color: #f87171; }
+    .billing-value.settled { color: #00c8b4; }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 14px;
+        border-radius: 99px;
+        font-size: 11px;
+        font-weight: 500;
+        width: fit-content;
+        margin-top: 4px;
+    }
+
+    .status-badge.paid {
+        background: rgba(0,200,180,0.1);
+        border: 1px solid rgba(0,200,180,0.2);
+        color: #00c8b4;
+    }
+
+    .status-badge.outstanding {
+        background: rgba(248,113,113,0.1);
+        border: 1px solid rgba(248,113,113,0.2);
+        color: #f87171;
+    }
+
+    .status-badge::before {
+        content: '';
+        width: 5px; height: 5px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    /* Detail card */
+    .detail-card {
+        background: rgba(15,23,35,0.9);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 20px;
+        overflow: hidden;
+        backdrop-filter: blur(20px);
+        box-shadow: 0 0 0 1px rgba(0,200,180,0.05), 0 24px 80px rgba(0,0,0,0.5);
+        animation: slideUp 0.5s cubic-bezier(0.16,1,0.3,1) both;
+        animation-delay: 0.05s;
+    }
+
+    .section-label {
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: #334155;
+        padding: 20px 32px 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-label::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: rgba(255,255,255,0.04);
+    }
+
+    .detail-row {
+        display: grid;
+        grid-template-columns: 160px 1fr;
+        align-items: center;
+        padding: 18px 32px;
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+        transition: background 0.15s ease;
+    }
+
+    .detail-row:last-child { border-bottom: none; }
+    .detail-row:hover { background: rgba(255,255,255,0.02); }
+
+    .detail-key {
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #475569;
+    }
+
+    .detail-value { font-size: 14px; color: #cbd5e1; }
+    .detail-value.highlight { color: #00c8b4; font-weight: 500; }
+
+    /* Actions */
+    .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 24px;
+        animation: slideUp 0.5s cubic-bezier(0.16,1,0.3,1) both;
+        animation-delay: 0.1s;
+    }
+
+    .btn-edit {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 13px 28px;
+        background: #00c8b4;
+        color: #080c10;
+        font-family: 'Syne', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .btn-edit:hover {
+        background: #00e5cf;
+        transform: translateY(-1px);
+        box-shadow: 0 8px 24px rgba(0,200,180,0.3);
+        text-decoration: none;
+        color: #080c10;
+    }
+
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 13px 24px;
+        background: transparent;
+        color: #475569;
+        font-family: 'DM Mono', monospace;
+        font-size: 13px;
+        text-decoration: none;
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-back:hover {
+        color: #94a3b8;
+        border-color: rgba(255,255,255,0.12);
+        background: rgba(255,255,255,0.03);
+        text-decoration: none;
+    }
+
+    @@media (max-width: 580px) {
+        .billing-hero { grid-template-columns: 1fr; }
+        .detail-row   { grid-template-columns: 1fr; gap: 4px; padding: 16px 20px; }
+        .section-label { padding: 16px 20px 0; }
+    }
+</style>
+
+<div class="page-wrapper">
+    <div class="detail-shell">
+
+        <div class="page-header">
+            <div class="form-badge">Finance Record</div>
+            <h1 class="page-title">Patient <span>Statement</span></h1>
+        </div>
+
+        <!-- Billing Hero -->
+        <div class="billing-hero">
+            <div class="billing-item">
+                <span class="billing-label">Total Bill</span>
+                <span class="billing-value total">@Model.TotalBill.ToString("C")</span>
+            </div>
+            <div class="billing-item">
+                <span class="billing-label">Amount Paid</span>
+                <span class="billing-value paid">@Model.AmountPaid.ToString("C")</span>
+            </div>
+            <div class="billing-item">
+                <span class="billing-label">Balance</span>
+                <span class="billing-value @(Model.Balance > 0 ? "balance" : "settled")">
+                    @Model.Balance.ToString("C")
+                </span>
+                <span class="status-badge @(Model.Status == "Paid" ? "paid" : "outstanding")">
+                    @Model.Status
+                </span>
+            </div>
+        </div>
+
+        <!-- Detail Card -->
+        <div class="detail-card">
+            <div class="section-label">Patient Information</div>
+
+            <div class="detail-row">
+                <span class="detail-key">Full Name</span>
+                <span class="detail-value highlight">@Model.Name</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-key">Contact</span>
+                <span class="detail-value">@Model.Contact</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-key">Address</span>
+                <span class="detail-value">@Model.Address</span>
+            </div>
+
+            <div class="section-label" style="margin-top:8px;">Billing Summary</div>
+
+            <div class="detail-row">
+                <span class="detail-key">Total Bill</span>
+                <span class="detail-value">@Model.TotalBill.ToString("C")</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-key">Amount Paid</span>
+                <span class="detail-value">@Model.AmountPaid.ToString("C")</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-key">Balance</span>
+                <span class="detail-value">@Model.Balance.ToString("C")</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-key">Status</span>
+                <span class="status-badge @(Model.Status == "Paid" ? "paid" : "outstanding")">
+                    @Model.Status
+                </span>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-edit">
+                <span style="font-size:16px;line-height:1">↗</span> Edit Record
+            </a>
+            <a asp-action="Index" class="btn-back">← Back to Records</a>
+        </div>
+
+    </div>
+</div>

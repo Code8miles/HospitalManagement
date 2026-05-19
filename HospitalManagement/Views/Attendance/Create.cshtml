@@ -1,0 +1,597 @@
+﻿@model HospitalManagement.DTOs.AttendanceDto
+
+@{
+    ViewData["Title"] = Model?.Id > 0 ? "Edit Attendance" : "Log Attendance";
+    bool isEdit = Model?.Id > 0;
+    var employees = ViewBag.Employees as IEnumerable<HospitalManagement.DTOs.EmployeeDto>;
+    var shifts    = ViewBag.Shifts    as IEnumerable<HospitalManagement.DTOs.ShiftDto>;
+
+    // ✅ Build a lookup: employee name → shift type
+    var shiftLookup = shifts?
+        .GroupBy(s => s.Name)
+        .ToDictionary(g => g.Key, g => g.First().ShiftType)
+        ?? new Dictionary<string, string>();
+}
+
+<style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        background: #080c10;
+        color: #e2e8f0;
+        font-family: 'DM Mono', monospace;
+        min-height: 100vh;
+    }
+
+    .page-wrapper {
+        min-height: 100vh;
+        background:
+            radial-gradient(ellipse 80% 50% at 20% -10%, rgba(0,200,180,0.08) 0%, transparent 60%),
+            radial-gradient(ellipse 60% 40% at 90% 110%, rgba(0,120,255,0.06) 0%, transparent 60%),
+            #080c10;
+        padding: 48px 24px;
+    }
+
+    .form-shell { max-width: 680px; margin: 0 auto; }
+    .form-header { margin-bottom: 40px; }
+
+    .form-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: #00c8b4;
+        margin-bottom: 16px;
+    }
+
+    .form-badge::before {
+        content: '';
+        display: block;
+        width: 6px; height: 6px;
+        background: #00c8b4;
+        border-radius: 50%;
+        box-shadow: 0 0 8px #00c8b4;
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .form-title {
+        font-family: 'Syne', sans-serif;
+        font-size: clamp(28px, 5vw, 42px);
+        font-weight: 800;
+        color: #f1f5f9;
+        letter-spacing: -0.03em;
+    }
+
+    .form-title span { color: #00c8b4; }
+    .form-subtitle { margin-top: 10px; font-size: 13px; color: #475569; }
+
+    .form-card {
+        background: rgba(15, 23, 35, 0.9);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 20px;
+        padding: 40px;
+        backdrop-filter: blur(20px);
+        box-shadow: 0 0 0 1px rgba(0,200,180,0.05), 0 24px 80px rgba(0,0,0,0.5);
+        animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @@keyframes slideUp {
+        from { opacity: 0; transform: translateY(24px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-label {
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: #334155;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-label::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: rgba(255,255,255,0.04);
+    }
+
+    .section-gap { margin-top: 32px; }
+
+    .fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .field-full  { grid-column: 1 / -1; }
+
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+
+    .form-group label {
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #64748b;
+        transition: color 0.2s;
+    }
+
+    .form-group:focus-within label { color: #00c8b4; }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 10px;
+        padding: 12px 16px;
+        font-family: 'DM Mono', monospace;
+        font-size: 14px;
+        color: #e2e8f0;
+        outline: none;
+        transition: all 0.2s ease;
+        -webkit-appearance: none;
+    }
+
+    .form-group select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        padding-right: 36px;
+        cursor: pointer;
+    }
+
+    .form-group select option { background: #0f1723; color: #e2e8f0; }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        border-color: #00c8b4;
+        background: rgba(0,200,180,0.04);
+        box-shadow: 0 0 0 3px rgba(0,200,180,0.1);
+    }
+
+    /* Auto-filled readonly fields */
+    .form-group input[readonly],
+    .form-group select[readonly],
+    .form-group select.auto-filled {
+        background: rgba(0,200,180,0.04);
+        border-color: rgba(0,200,180,0.15);
+        color: #00c8b4;
+        cursor: default;
+        pointer-events: none;
+    }
+
+    .auto-tag {
+        font-size: 10px;
+        color: #00c8b4;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-top: 2px;
+        opacity: 0.7;
+    }
+
+    .live-summary {
+        margin-top: 24px;
+        padding: 24px;
+        background: rgba(0,200,180,0.04);
+        border: 1px solid rgba(0,200,180,0.1);
+        border-radius: 14px;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 20px;
+    }
+
+    .live-item { display: flex; flex-direction: column; gap: 4px; }
+
+    .live-label {
+        font-size: 10px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: #334155;
+    }
+
+    .live-value {
+        font-family: 'Syne', sans-serif;
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        transition: color 0.3s ease;
+    }
+
+    .live-value.hours { color: #60a5fa; }
+
+    .status-live {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 14px;
+        border-radius: 99px;
+        font-size: 12px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        width: fit-content;
+        margin-top: 4px;
+    }
+
+    .status-live::before {
+        content: '';
+        width: 5px; height: 5px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .status-live.excellent {
+        background: rgba(0,200,180,0.1);
+        border: 1px solid rgba(0,200,180,0.2);
+        color: #00c8b4;
+    }
+
+    .status-live.good {
+        background: rgba(251,191,36,0.1);
+        border: 1px solid rgba(251,191,36,0.2);
+        color: #fbbf24;
+    }
+
+    .status-live.bad {
+        background: rgba(248,113,113,0.1);
+        border: 1px solid rgba(248,113,113,0.2);
+        color: #f87171;
+    }
+
+    .shift-hint {
+        margin-top: 12px;
+        padding: 10px 16px;
+        background: rgba(255,255,255,0.02);
+        border: 1px solid rgba(255,255,255,0.05);
+        border-radius: 8px;
+        font-size: 11px;
+        color: #334155;
+    }
+
+    .shift-hint span { color: #475569; }
+
+    .text-danger {
+        font-size: 11px;
+        color: #f87171;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .text-danger:not(:empty)::before { content: '⚠'; font-size: 10px; }
+
+    .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 36px;
+        padding-top: 28px;
+        border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .btn-save {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 13px 28px;
+        background: #00c8b4;
+        color: #080c10;
+        font-family: 'Syne', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-save:hover {
+        background: #00e5cf;
+        transform: translateY(-1px);
+        box-shadow: 0 8px 24px rgba(0,200,180,0.3);
+    }
+
+    .btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 13px 24px;
+        background: transparent;
+        color: #475569;
+        font-family: 'DM Mono', monospace;
+        font-size: 13px;
+        text-decoration: none;
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-cancel:hover {
+        color: #94a3b8;
+        border-color: rgba(255,255,255,0.12);
+        background: rgba(255,255,255,0.03);
+        text-decoration: none;
+    }
+
+    @@media (max-width: 580px) {
+        .fields-grid { grid-template-columns: 1fr; }
+        .field-full  { grid-column: 1; }
+        .form-card   { padding: 24px 20px; }
+        .live-summary { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="page-wrapper">
+    <div class="form-shell">
+        <div class="form-header">
+            <div class="form-badge">@(isEdit ? "Editing record" : "New record")</div>
+            <h1 class="form-title">
+                @if (isEdit) { <text>Edit <span>Attendance</span></text> }
+                else { <text>Log <span>Attendance</span></text> }
+            </h1>
+            <p class="form-subtitle">
+                Select a staff member — department and shift fill automatically.
+            </p>
+        </div>
+
+        <div class="form-card">
+            <form asp-action="@(isEdit ? "Edit" : "Create")" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+
+                <div class="section-label">Staff Information</div>
+
+                <div class="fields-grid">
+
+                    <!-- ✅ Name dropdown — includes data-department and data-shifttype -->
+                    <div class="form-group field-full">
+                        <label asp-for="Name">Staff Name</label>
+                        <select asp-for="Name"
+                                id="employeeSelect"
+                                onchange="autoFill()">
+                            <option value="">— Select staff member —</option>
+                            @if (employees != null)
+                            {
+                                @foreach (var emp in employees)
+                                {
+                                    var empShift = shiftLookup.ContainsKey(emp.FullName)
+                                                  ? shiftLookup[emp.FullName]
+                                                  : "";
+                                    <option value="@emp.FullName"
+                                            data-department="@emp.Department"
+                                            data-shifttype="@empShift">
+                                        @emp.FullName — @emp.Department
+                                        @(string.IsNullOrEmpty(empShift) ? "" : $"({empShift})")
+                                    </option>
+                                }
+                            }
+                        </select>
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <!-- ✅ Department — auto-filled readonly -->
+                    <div class="form-group">
+                        <label asp-for="Department">Department</label>
+                        <input asp-for="Department"
+                               id="departmentField"
+                               readonly
+                               placeholder="Auto-filled" />
+                        <span class="auto-tag" id="deptTag" style="display:none;">
+                            ✓ Auto-filled from employee record
+                        </span>
+                        <span asp-validation-for="Department" class="text-danger"></span>
+                    </div>
+
+                    <!-- ✅ ShiftType — auto-filled from Shift table, readonly -->
+                    <div class="form-group">
+                        <label asp-for="ShiftType">Shift Type</label>
+                        <select asp-for="ShiftType"
+                                id="shiftTypeSelect"
+                                onchange="applyShiftTimes()">
+                            <option value="">— Auto-filled or select —</option>
+                            <option value="MORNING">🌅 MORNING (06:00 – 12:00)</option>
+                            <option value="EVENING">🌆 EVENING (12:00 – 18:00)</option>
+                            <option value="NIGHT">🌙 NIGHT   (18:00 – 00:00)</option>
+                        </select>
+                        <span class="auto-tag" id="shiftTag" style="display:none;">
+                            ✓ Auto-filled from shift record
+                        </span>
+                        <span asp-validation-for="ShiftType" class="text-danger"></span>
+                    </div>
+
+                </div>
+
+                <div class="section-gap">
+                    <div class="section-label">Shift Times</div>
+                </div>
+
+                <div class="fields-grid">
+                    <div class="form-group">
+                        <label asp-for="Start">Start Time</label>
+                        <input asp-for="Start"
+                               id="startTime"
+                               type="datetime-local"
+                               oninput="recalculate()" />
+                        <span asp-validation-for="Start" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="End">End Time</label>
+                        <input asp-for="End"
+                               id="endTime"
+                               type="datetime-local"
+                               oninput="recalculate()" />
+                        <span asp-validation-for="End" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="shift-hint" id="shiftHint" style="display:none;">
+                    ℹ Standard shift is <span id="hintText">6 hours</span>.
+                    Times have been pre-filled — adjust if needed.
+                </div>
+
+                <!-- Live summary -->
+                <div class="live-summary">
+                    <div class="live-item">
+                        <span class="live-label">Shift</span>
+                        <span class="live-value"
+                              id="displayShift"
+                              style="font-size:18px;color:#475569;">—</span>
+                    </div>
+                    <div class="live-item">
+                        <span class="live-label">Total Hours</span>
+                        <span class="live-value hours" id="displayHours">0.0h</span>
+                    </div>
+                    <div class="live-item">
+                        <span class="live-label">Performance</span>
+                        <span class="status-live bad" id="displayStatus">—</span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-save">
+                        <span style="font-size:16px;line-height:1">@(isEdit ? "↗" : "+")</span>
+                        @(isEdit ? "Save Changes" : "Log Attendance")
+                    </button>
+                    <a asp-action="Index" class="btn-cancel">← Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const shiftDefaults = {
+        'MORNING': { start: '06:00', end: '12:00' },
+        'EVENING': { start: '12:00', end: '18:00' },
+        'NIGHT':   { start: '18:00', end: '00:00' }
+    };
+
+    function getTodayDate() {
+        return new Date().toISOString().split('T')[0];
+    }
+
+    // ✅ Auto-fill department AND shift type from employee selection
+    function autoFill() {
+        const select    = document.getElementById('employeeSelect');
+        const opt       = select.options[select.selectedIndex];
+        const dept      = opt.getAttribute('data-department') || '';
+        const shiftType = opt.getAttribute('data-shifttype')  || '';
+
+        // Fill department
+        document.getElementById('departmentField').value = dept;
+        document.getElementById('deptTag').style.display = dept ? 'block' : 'none';
+
+        // ✅ Fill shift type from Shift table
+        const shiftSelect = document.getElementById('shiftTypeSelect');
+        shiftSelect.value = shiftType;
+
+        if (shiftType) {
+            document.getElementById('shiftTag').style.display = 'block';
+            // ✅ Also apply default times for that shift
+            applyShiftTimes();
+        } else {
+            document.getElementById('shiftTag').style.display = 'none';
+        }
+    }
+
+    function applyShiftTimes() {
+        const shift = document.getElementById('shiftTypeSelect').value;
+        const hint  = document.getElementById('shiftHint');
+
+        if (shift && shiftDefaults[shift]) {
+            const today = getTodayDate();
+            const def   = shiftDefaults[shift];
+
+            document.getElementById('startTime').value = `${today}T${def.start}`;
+
+            if (shift === 'NIGHT') {
+                const tomorrow = new Date();
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                const tomorrowStr = tomorrow.toISOString().split('T')[0];
+                document.getElementById('endTime').value = `${tomorrowStr}T00:00`;
+            } else {
+                document.getElementById('endTime').value = `${today}T${def.end}`;
+            }
+
+            hint.style.display = 'block';
+            document.getElementById('hintText').textContent =
+                `${def.start} – ${def.end === '00:00' ? '00:00 (next day)' : def.end}`;
+        } else {
+            hint.style.display = 'none';
+        }
+
+        recalculate();
+    }
+
+    function recalculate() {
+        const startVal = document.getElementById('startTime').value;
+        const endVal   = document.getElementById('endTime').value;
+        const shift    = document.getElementById('shiftTypeSelect').value;
+
+        const displayShift  = document.getElementById('displayShift');
+        const displayHours  = document.getElementById('displayHours');
+        const displayStatus = document.getElementById('displayStatus');
+
+        displayShift.textContent = shift || '—';
+        displayShift.style.color = shift === 'MORNING' ? '#fbbf24'
+                                 : shift === 'EVENING' ? '#a78bfa'
+                                 : shift === 'NIGHT'   ? '#60a5fa'
+                                 : '#475569';
+
+        if (!startVal || !endVal) {
+            displayHours.textContent  = '—';
+            displayStatus.textContent = '—';
+            displayStatus.className   = 'status-live bad';
+            return;
+        }
+
+        const start  = new Date(startVal);
+        const end    = new Date(endVal);
+        const diffMs = end - start;
+
+        if (diffMs <= 0) {
+            displayHours.textContent  = 'Invalid';
+            displayStatus.textContent = '—';
+            displayStatus.className   = 'status-live bad';
+            return;
+        }
+
+        const totalHours = diffMs / (1000 * 60 * 60);
+
+        let status, statusClass;
+        if (totalHours >= 6) {
+            status = 'Excellent'; statusClass = 'excellent';
+        } else if (totalHours >= 4) {
+            status = 'Good'; statusClass = 'good';
+        } else {
+            status = 'Bad'; statusClass = 'bad';
+        }
+
+        displayHours.textContent  = totalHours.toFixed(1) + 'h';
+        displayStatus.textContent = status;
+        displayStatus.className   = 'status-live ' + statusClass;
+    }
+
+    // ✅ Restore on Edit page load
+    window.addEventListener('DOMContentLoaded', () => {
+        const dept  = document.getElementById('departmentField').value;
+        const shift = document.getElementById('shiftTypeSelect').value;
+        if (dept)  document.getElementById('deptTag').style.display  = 'block';
+        if (shift) document.getElementById('shiftTag').style.display = 'block';
+        recalculate();
+    });
+</script>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

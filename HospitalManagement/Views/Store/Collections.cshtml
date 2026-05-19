@@ -1,0 +1,345 @@
+﻿@model IEnumerable<HospitalManagement.DTOs.StoreCollectionDto>
+
+@{
+    ViewData["Title"] = "Store Collections";
+    var collections = Model.ToList();
+}
+
+<style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        background: #080c10;
+        color: #e2e8f0;
+        font-family: 'DM Mono', monospace;
+        min-height: 100vh;
+    }
+
+    .page-wrapper {
+        min-height: 100vh;
+        background:
+            radial-gradient(ellipse 80% 50% at 20% -10%, rgba(0,200,180,0.08) 0%, transparent 60%),
+            radial-gradient(ellipse 60% 40% at 90% 110%, rgba(0,120,255,0.06) 0%, transparent 60%),
+            #080c10;
+        padding: 48px 24px;
+    }
+
+    .list-shell { max-width: 1000px; margin: 0 auto; }
+
+    .page-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-bottom: 32px;
+        flex-wrap: wrap;
+        gap: 20px;
+        animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .form-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: #00c8b4;
+        margin-bottom: 12px;
+    }
+
+    .form-badge::before {
+        content: '';
+        display: block;
+        width: 6px; height: 6px;
+        background: #00c8b4;
+        border-radius: 50%;
+        box-shadow: 0 0 8px #00c8b4;
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .page-title {
+        font-family: 'Syne', sans-serif;
+        font-size: clamp(28px, 5vw, 42px);
+        font-weight: 800;
+        color: #f1f5f9;
+        letter-spacing: -0.03em;
+    }
+
+    .page-title span { color: #00c8b4; }
+    .item-count { font-size: 12px; color: #334155; margin-top: 6px; }
+
+    .header-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .btn-create {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 13px 24px;
+        background: #00c8b4;
+        color: #080c10;
+        font-family: 'Syne', sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .btn-create:hover {
+        background: #00e5cf;
+        transform: translateY(-1px);
+        box-shadow: 0 8px 24px rgba(0,200,180,0.3);
+        color: #080c10;
+        text-decoration: none;
+    }
+
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 13px 24px;
+        background: transparent;
+        color: #475569;
+        font-family: 'DM Mono', monospace;
+        font-size: 13px;
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 10px;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .btn-back:hover {
+        color: #94a3b8;
+        border-color: rgba(255,255,255,0.15);
+        background: rgba(255,255,255,0.03);
+        text-decoration: none;
+    }
+
+    .table-card {
+        background: rgba(15, 23, 35, 0.9);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 20px;
+        overflow-x: auto;
+        backdrop-filter: blur(20px);
+        box-shadow: 0 0 0 1px rgba(0,200,180,0.05), 0 24px 80px rgba(0,0,0,0.5);
+        animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+        animation-delay: 0.05s;
+    }
+
+    @@keyframes slideUp {
+        from { opacity: 0; transform: translateY(24px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .col-table { width: 100%; border-collapse: collapse; min-width: 600px; }
+
+    .col-table thead tr { border-bottom: 1px solid rgba(255,255,255,0.06); }
+
+    .col-table thead th {
+        padding: 16px 20px;
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #334155;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .col-table tbody tr {
+        border-bottom: 1px solid rgba(255,255,255,0.03);
+        transition: background 0.15s ease;
+    }
+
+    .col-table tbody tr:last-child { border-bottom: none; }
+    .col-table tbody tr:hover { background: rgba(255,255,255,0.025); }
+
+    .col-table td {
+        padding: 16px 20px;
+        font-size: 13px;
+        color: #94a3b8;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .item-name-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        background: rgba(0,200,180,0.1);
+        border: 1px solid rgba(0,200,180,0.2);
+        border-radius: 8px;
+        font-size: 12px;
+        color: #00c8b4;
+        font-weight: 500;
+    }
+
+    .qty-pill {
+        font-family: 'Syne', sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #f1f5f9;
+    }
+
+    .action-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* ✅ Edit button */
+    .btn-edit-sm {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 14px;
+        font-family: 'DM Mono', monospace;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        border-radius: 8px;
+        text-decoration: none;
+        background: rgba(0,200,180,0.1);
+        color: #00c8b4;
+        border: 1px solid rgba(0,200,180,0.2);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .btn-edit-sm:hover {
+        background: rgba(0,200,180,0.18);
+        color: #00e5cf;
+        text-decoration: none;
+    }
+
+    /* ✅ Delete button */
+    .btn-delete {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 14px;
+        font-family: 'DM Mono', monospace;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        border-radius: 8px;
+        border: 1px solid rgba(248,113,113,0.15);
+        background: rgba(248,113,113,0.08);
+        color: #f87171;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .btn-delete:hover { background: rgba(248,113,113,0.15); color: #fca5a5; }
+
+    .empty-state { padding: 64px 32px; text-align: center; }
+    .empty-icon { font-size: 40px; margin-bottom: 16px; opacity: 0.3; }
+    .empty-text {
+        font-family: 'Syne', sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+    .empty-sub { font-size: 12px; color: #1e293b; }
+</style>
+
+<div class="page-wrapper">
+    <div class="list-shell">
+        <div class="page-header">
+            <div>
+                <div class="form-badge">Store Management</div>
+                <h1 class="page-title">Item <span>Collections</span></h1>
+                <p class="item-count">@collections.Count() collection@(collections.Count() != 1 ? "s" : "") recorded</p>
+            </div>
+            <div class="header-actions">
+                <a asp-action="Index" class="btn-back">← Inventory</a>
+                <a asp-action="Collect" class="btn-create">
+                    <span style="font-size:18px;line-height:1">+</span> Record Collection
+                </a>
+            </div>
+        </div>
+
+        <div class="table-card">
+            @if (!collections.Any())
+            {
+                <div class="empty-state">
+                    <div class="empty-icon">📋</div>
+                    <div class="empty-text">No collections recorded</div>
+                    <div class="empty-sub">Record your first item collection to get started.</div>
+                </div>
+            }
+            else
+            {
+                <table class="col-table">
+                    <thead>
+                        <tr>
+                            <th>Item Name</th>
+                            <th>Qty Collected</th>
+                            <th>Date Collected</th>
+                            <th>Actions</th>  <!-- ✅ Single Actions column -->
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in collections)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="item-name-badge">@item.ItemName</span>
+                                </td>
+                                <td><span class="qty-pill">@item.QuantityCollected</span></td>
+                                <td>@item.DateCollected.ToShortDateString()</td>
+                                <td>
+                                    <div class="action-group">
+
+                                        <!-- ✅ Edit — link not form -->
+                                        <a asp-action="EditCollection"
+                                           asp-route-id="@item.Id"
+                                           class="btn-edit-sm">
+                                            Edit
+                                        </a>
+
+                                        <!-- ✅ Delete — form with POST -->
+                                        <form asp-action="DeleteCollection"
+                                              asp-route-id="@item.Id"
+                                              method="post"
+                                              style="display:inline;">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit"
+                                                    class="btn-delete"
+                                                    data-name="@item.ItemName">
+                                                Delete
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.btn-delete').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            var name = this.getAttribute('data-name');
+            if (!confirm('Delete collection for ' + name + '? Stock will be restored.')) {
+                e.preventDefault();
+            }
+        });
+    });
+</script>

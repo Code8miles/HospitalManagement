@@ -1,0 +1,111 @@
+﻿@{ ViewData["Title"] = "Email Confirmation"; Layout = null; bool ok = ViewBag.Success == true; }
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Email Confirmation — HospitalManagement</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background:
+                radial-gradient(ellipse 80% 50% at 20% -10%, rgba(0,200,180,0.08) 0%, transparent 60%),
+                #080c10;
+            font-family: 'DM Mono', monospace;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .card {
+            max-width: 460px;
+            width: 100%;
+            background: rgba(15,23,35,0.9);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px;
+            padding: 48px 40px;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 0 0 1px rgba(0,200,180,0.05), 0 24px 80px rgba(0,0,0,0.5);
+        }
+        .icon { font-size: 56px; margin-bottom: 24px; display: block; }
+        .title {
+            font-family: 'Syne', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            color: #f1f5f9;
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+        }
+        .title.success span { color: #00c8b4; }
+        .title.error span   { color: #f87171; }
+        .message { font-size: 13px; color: #475569; line-height: 1.7; margin-bottom: 28px; }
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 13px 28px;
+            background: #00c8b4;
+            color: #080c10;
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-primary:hover {
+            background: #00e5cf;
+            transform: translateY(-1px);
+            color: #080c10;
+            text-decoration: none;
+        }
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            padding: 13px 28px;
+            background: transparent;
+            color: #475569;
+            font-family: 'DM Mono', monospace;
+            font-size: 13px;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            text-decoration: none;
+            margin-top: 12px;
+            transition: all 0.2s;
+        }
+        .btn-secondary:hover { color: #94a3b8; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        @if (ok)
+        {
+            <span class="icon">✅</span>
+            <h1 class="title success">Email <span>Confirmed!</span></h1>
+            <p class="message">
+                Your account is now active. You can sign in to HospitalManagement.
+            </p>
+            <a asp-controller="Auth" asp-action="Login" class="btn-primary">
+                → Sign In Now
+            </a>
+        }
+        else
+        {
+            <span class="icon">❌</span>
+            <h1 class="title error">Confirmation <span>Failed</span></h1>
+            <p class="message">@ViewBag.Error</p>
+            <a asp-controller="Auth" asp-action="ResendConfirmation" class="btn-primary">
+                Resend Email
+            </a>
+            <br/>
+            <a asp-controller="Auth" asp-action="Login" class="btn-secondary">← Back to Sign In</a>
+        }
+    </div>
+</body>
+</html>

@@ -1,0 +1,662 @@
+﻿@model HospitalManagement.DTOs.FinanceDto
+
+@{
+    ViewData["Title"] = Model?.Id > 0 ? "Edit Record" : "New Finance Record";
+    bool isEdit = Model?.Id > 0;
+}
+
+<style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        background: #080c10;
+        color: #e2e8f0;
+        font-family: 'DM Mono', monospace;
+        min-height: 100vh;
+    }
+
+    .page-wrapper {
+        min-height: 100vh;
+        background:
+            radial-gradient(ellipse 80% 50% at 20% -10%, rgba(0,200,180,0.08) 0%, transparent 60%),
+            radial-gradient(ellipse 60% 40% at 90% 110%, rgba(0,120,255,0.06) 0%, transparent 60%),
+            #080c10;
+        padding: 48px 24px;
+    }
+
+    .form-shell { max-width: 680px; margin: 0 auto; }
+    .form-header { margin-bottom: 40px; }
+
+    .form-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: #00c8b4;
+        margin-bottom: 16px;
+    }
+
+    .form-badge::before {
+        content: '';
+        display: block;
+        width: 6px; height: 6px;
+        background: #00c8b4;
+        border-radius: 50%;
+        box-shadow: 0 0 8px #00c8b4;
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .form-title {
+        font-family: 'Syne', sans-serif;
+        font-size: clamp(28px, 5vw, 42px);
+        font-weight: 800;
+        color: #f1f5f9;
+        letter-spacing: -0.03em;
+    }
+
+    .form-title span { color: #00c8b4; }
+    .form-subtitle { margin-top: 10px; font-size: 13px; color: #475569; }
+
+    .form-card {
+        background: rgba(15, 23, 35, 0.9);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 20px;
+        padding: 40px;
+        backdrop-filter: blur(20px);
+        box-shadow: 0 0 0 1px rgba(0,200,180,0.05), 0 24px 80px rgba(0,0,0,0.5);
+        animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @@keyframes slideUp {
+        from { opacity: 0; transform: translateY(24px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-label {
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: #334155;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-label::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: rgba(255,255,255,0.04);
+    }
+
+    .section-gap { margin-top: 32px; }
+    .fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .field-full  { grid-column: 1 / -1; }
+    .form-group  { display: flex; flex-direction: column; gap: 8px; }
+
+    .form-group label {
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #64748b;
+        transition: color 0.2s;
+    }
+
+    .form-group:focus-within label { color: #00c8b4; }
+
+    .form-group input {
+        width: 100%;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 10px;
+        padding: 12px 16px;
+        font-family: 'DM Mono', monospace;
+        font-size: 14px;
+        color: #e2e8f0;
+        outline: none;
+        transition: all 0.2s ease;
+    }
+
+    .form-group input:focus {
+        border-color: #00c8b4;
+        background: rgba(0,200,180,0.04);
+        box-shadow: 0 0 0 3px rgba(0,200,180,0.1);
+    }
+
+    /* ── Patient Lookup ─────────────────────────────────────────── */
+
+    .lookup-wrap { position: relative; }
+
+    .lookup-input-row {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .lookup-input {
+        width: 100%;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 10px;
+        padding: 12px 42px 12px 16px;
+        font-family: 'DM Mono', monospace;
+        font-size: 14px;
+        color: #e2e8f0;
+        outline: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .lookup-wrap.open .lookup-input,
+    .lookup-input:focus {
+        border-color: #00c8b4;
+        background: rgba(0,200,180,0.04);
+        box-shadow: 0 0 0 3px rgba(0,200,180,0.1);
+    }
+
+    .lookup-chevron {
+        position: absolute;
+        right: 14px;
+        color: #475569;
+        font-size: 11px;
+        pointer-events: none;
+        transition: transform 0.2s;
+    }
+
+    .lookup-wrap.open .lookup-chevron { transform: rotate(180deg); color: #00c8b4; }
+
+    .lookup-dropdown {
+        display: none;
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0; right: 0;
+        background: #0d1520;
+        border: 1px solid rgba(0,200,180,0.18);
+        border-radius: 12px;
+        overflow: hidden;
+        z-index: 200;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    }
+
+    .lookup-wrap.open .lookup-dropdown {
+        display: block;
+        animation: dropIn 0.15s ease both;
+    }
+
+    @@keyframes dropIn {
+        from { opacity: 0; transform: translateY(-8px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .lookup-search {
+        padding: 10px 12px;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .lookup-search input {
+        width: 100%;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 7px;
+        padding: 8px 12px;
+        font-family: 'DM Mono', monospace;
+        font-size: 12px;
+        color: #e2e8f0;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+
+    .lookup-search input:focus { border-color: #00c8b4; }
+    .lookup-search input::placeholder { color: #334155; }
+
+    .lookup-list {
+        max-height: 230px;
+        overflow-y: auto;
+    }
+
+    .lookup-list::-webkit-scrollbar { width: 3px; }
+    .lookup-list::-webkit-scrollbar-thumb { background: rgba(0,200,180,0.2); border-radius: 2px; }
+
+    .lookup-item {
+        padding: 11px 16px;
+        cursor: pointer;
+        border-bottom: 1px solid rgba(255,255,255,0.03);
+        transition: background 0.12s;
+    }
+
+    .lookup-item:last-child { border-bottom: none; }
+    .lookup-item:hover { background: rgba(0,200,180,0.08); }
+
+    .lookup-name {
+        font-size: 13px;
+        color: #e2e8f0;
+        font-weight: 500;
+        margin-bottom: 2px;
+    }
+
+    .lookup-meta { font-size: 11px; color: #334155; }
+
+    .lookup-empty, .lookup-loading {
+        padding: 20px 16px;
+        text-align: center;
+        font-size: 12px;
+        color: #334155;
+        letter-spacing: 0.05em;
+    }
+
+    /* Flash animation when fields are auto-filled */
+    @@keyframes flashFill {
+        0%   { border-color: #00c8b4; box-shadow: 0 0 0 3px rgba(0,200,180,0.25); background: rgba(0,200,180,0.08); }
+        100% { border-color: rgba(255,255,255,0.08); box-shadow: none; background: rgba(255,255,255,0.03); }
+    }
+
+    .autofilled { animation: flashFill 0.8s ease forwards; }
+
+    /* ── Live Summary ────────────────────────────────────────────── */
+
+    .live-summary {
+        margin-top: 24px;
+        padding: 20px 24px;
+        background: rgba(0,200,180,0.04);
+        border: 1px solid rgba(0,200,180,0.1);
+        border-radius: 14px;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 16px;
+    }
+
+    .live-item { display: flex; flex-direction: column; gap: 4px; }
+
+    .live-label {
+        font-size: 10px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: #334155;
+    }
+
+    .live-value {
+        font-family: 'Syne', sans-serif;
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        transition: color 0.3s ease;
+    }
+
+    .live-value.total   { color: #f1f5f9; }
+    .live-value.paid    { color: #00c8b4; }
+    .live-value.balance { color: #fbbf24; }
+    .live-value.settled { color: #00c8b4; }
+
+    .status-live {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 14px;
+        border-radius: 99px;
+        font-size: 12px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        width: fit-content;
+        margin-top: 4px;
+    }
+
+    .status-live.outstanding {
+        background: rgba(248,113,113,0.1);
+        border: 1px solid rgba(248,113,113,0.2);
+        color: #f87171;
+    }
+
+    .status-live.paid {
+        background: rgba(0,200,180,0.1);
+        border: 1px solid rgba(0,200,180,0.2);
+        color: #00c8b4;
+    }
+
+    .status-live::before {
+        content: '';
+        width: 5px; height: 5px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .text-danger {
+        font-size: 11px;
+        color: #f87171;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .text-danger:not(:empty)::before { content: '⚠'; font-size: 10px; }
+
+    .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 36px;
+        padding-top: 28px;
+        border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .btn-save {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 13px 28px;
+        background: #00c8b4;
+        color: #080c10;
+        font-family: 'Syne', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-save:hover {
+        background: #00e5cf;
+        transform: translateY(-1px);
+        box-shadow: 0 8px 24px rgba(0,200,180,0.3);
+    }
+
+    .btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 13px 24px;
+        background: transparent;
+        color: #475569;
+        font-family: 'DM Mono', monospace;
+        font-size: 13px;
+        text-decoration: none;
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-cancel:hover {
+        color: #94a3b8;
+        border-color: rgba(255,255,255,0.12);
+        background: rgba(255,255,255,0.03);
+        text-decoration: none;
+    }
+
+    @@media (max-width: 580px) {
+        .fields-grid { grid-template-columns: 1fr; }
+        .field-full  { grid-column: 1; }
+        .form-card   { padding: 24px 20px; }
+        .live-summary { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="page-wrapper">
+    <div class="form-shell">
+        <div class="form-header">
+            <div class="form-badge">@(isEdit ? "Editing record" : "New record")</div>
+            <h1 class="form-title">
+                @if (isEdit) { <text>Edit <span>Record</span></text> }
+                else { <text>New Finance <span>Record</span></text> }
+            </h1>
+            <p class="form-subtitle">
+                Select a patient to auto-fill their contact and address. Balance is calculated automatically.
+            </p>
+        </div>
+
+        <div class="form-card">
+            <form asp-action="@(isEdit ? "Edit" : "Create")" method="post" id="financeForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="Balance" id="hiddenBalance" />
+                <input type="hidden" asp-for="Status"  id="hiddenStatus"  />
+
+                <div class="section-label">Patient Information</div>
+
+                <div class="fields-grid">
+
+                    @* ── Patient Name Lookup dropdown ── *@
+                    <div class="form-group field-full">
+                        <label asp-for="Name">Patient Name</label>
+
+                        <div class="lookup-wrap" id="lookupWrap">
+                            <div class="lookup-input-row">
+                                <input type="text"
+                                       id="lookupDisplay"
+                                       class="lookup-input"
+                                       placeholder="Click to select a patient…"
+                                       readonly
+                                       value="@Model?.Name" />
+                                <span class="lookup-chevron">▼</span>
+                            </div>
+
+                            @* This hidden field is what actually gets submitted *@
+                            <input type="hidden" asp-for="Name" id="nameHidden" />
+
+                            <div class="lookup-dropdown" id="lookupDropdown">
+                                <div class="lookup-search">
+                                    <input type="text"
+                                           id="lookupFilter"
+                                           placeholder="Search by name or phone…"
+                                           autocomplete="off" />
+                                </div>
+                                <div class="lookup-list" id="lookupList">
+                                    <div class="lookup-loading">Loading patients…</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Contact">Contact</label>
+                        <input asp-for="Contact" id="contactField" placeholder="Auto-filled on selection" />
+                        <span asp-validation-for="Contact" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Address">Address</label>
+                        <input asp-for="Address" id="addressField" placeholder="Auto-filled on selection" />
+                        <span asp-validation-for="Address" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="section-gap">
+                    <div class="section-label">Billing Details</div>
+                </div>
+
+                <div class="fields-grid">
+                    <div class="form-group">
+                        <label asp-for="TotalBill">Total Bill (₦)</label>
+                        <input asp-for="TotalBill"
+                               id="totalBill"
+                               type="number"
+                               min="0"
+                               placeholder="0"
+                               oninput="recalculate()" />
+                        <span asp-validation-for="TotalBill" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="AmountPaid">Amount Paid (₦)</label>
+                        <input asp-for="AmountPaid"
+                               id="amountPaid"
+                               type="number"
+                               min="0"
+                               placeholder="0"
+                               oninput="recalculate()" />
+                        <span asp-validation-for="AmountPaid" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="live-summary">
+                    <div class="live-item">
+                        <span class="live-label">Total Bill</span>
+                        <span class="live-value total" id="displayTotal">₦0</span>
+                    </div>
+                    <div class="live-item">
+                        <span class="live-label">Amount Paid</span>
+                        <span class="live-value paid" id="displayPaid">₦0</span>
+                    </div>
+                    <div class="live-item">
+                        <span class="live-label">Balance</span>
+                        <span class="live-value balance" id="displayBalance">₦0</span>
+                        <span class="status-live outstanding" id="displayStatus">Outstanding</span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-save">
+                        <span style="font-size:16px;line-height:1">@(isEdit ? "↗" : "+")</span>
+                        @(isEdit ? "Save Changes" : "Create Record")
+                    </button>
+                    <a asp-action="Index" class="btn-cancel">← Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ── Billing recalculate ──────────────────────────────────────
+    function formatCurrency(n) {
+        return '₦' + Number(n).toLocaleString('en-NG', { minimumFractionDigits: 0 });
+    }
+
+    function recalculate() {
+        const total   = parseFloat(document.getElementById('totalBill').value)  || 0;
+        const paid    = parseFloat(document.getElementById('amountPaid').value) || 0;
+        const balance = total - paid;
+        const status  = balance <= 0 ? 'Paid' : 'Outstanding';
+
+        document.getElementById('displayTotal').textContent   = formatCurrency(total);
+        document.getElementById('displayPaid').textContent    = formatCurrency(paid);
+        document.getElementById('displayBalance').textContent = formatCurrency(Math.max(balance, 0));
+        document.getElementById('displayBalance').className   = balance <= 0 ? 'live-value settled' : 'live-value balance';
+
+        const s = document.getElementById('displayStatus');
+        s.textContent = status;
+        s.className   = 'status-live ' + status.toLowerCase();
+
+        document.getElementById('hiddenBalance').value = Math.max(balance, 0);
+        document.getElementById('hiddenStatus').value  = status;
+    }
+
+    recalculate();
+
+    // ── Patient Lookup ───────────────────────────────────────────
+    let allPatients = [];
+
+    const wrap        = document.getElementById('lookupWrap');
+    const display     = document.getElementById('lookupDisplay');
+    const nameHidden  = document.getElementById('nameHidden');
+    const dropdown    = document.getElementById('lookupDropdown');
+    const filterInput = document.getElementById('lookupFilter');
+    const listEl      = document.getElementById('lookupList');
+    const contactFld  = document.getElementById('contactField');
+    const addressFld  = document.getElementById('addressField');
+
+    async function loadPatients() {
+        try {
+            const res   = await fetch('/Admission/GetPatients');
+            allPatients = await res.json();
+            renderList(allPatients);
+        } catch {
+            listEl.innerHTML = '<div class="lookup-empty">Could not load patients.</div>';
+        }
+    }
+
+    function esc(str) {
+        return String(str ?? '')
+            .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+            .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function renderList(patients) {
+        if (!patients.length) {
+            listEl.innerHTML = '<div class="lookup-empty">No patients match.</div>';
+            return;
+        }
+
+        listEl.innerHTML = patients.map(p => `
+            <div class="lookup-item"
+                 data-name="${esc(p.fullName)}"
+                 data-phone="${esc(p.phone)}"
+                 data-address="${esc(p.address)}">
+                <div class="lookup-name">${esc(p.fullName)}</div>
+                <div class="lookup-meta">${esc(p.phone)} &nbsp;·&nbsp; ${esc(p.address)}</div>
+            </div>`).join('');
+
+        listEl.querySelectorAll('.lookup-item').forEach(item => {
+            item.addEventListener('mousedown', e => {
+                e.preventDefault(); // keep focus so blur doesn't close first
+                selectPatient(item.dataset.name, item.dataset.phone, item.dataset.address);
+            });
+        });
+    }
+
+    function flash(el) {
+        el.classList.remove('autofilled');
+        void el.offsetWidth;            // reflow to restart animation
+        el.classList.add('autofilled');
+    }
+
+    function selectPatient(name, phone, address) {
+        display.value    = name;
+        nameHidden.value = name;
+        contactFld.value = phone;
+        addressFld.value = address;
+        flash(contactFld);
+        flash(addressFld);
+        closeDropdown();
+    }
+
+    function openDropdown() {
+        wrap.classList.add('open');
+        filterInput.value = '';
+        renderList(allPatients);
+        setTimeout(() => filterInput.focus(), 50);
+    }
+
+    function closeDropdown() {
+        wrap.classList.remove('open');
+    }
+
+    display.addEventListener('click', () =>
+        wrap.classList.contains('open') ? closeDropdown() : openDropdown()
+    );
+
+    filterInput.addEventListener('input', function () {
+        const q = this.value.toLowerCase().trim();
+        renderList(q
+            ? allPatients.filter(p =>
+                p.fullName.toLowerCase().includes(q) ||
+                (p.phone  && p.phone.toLowerCase().includes(q)))
+            : allPatients
+        );
+    });
+
+    // Close on outside click
+    document.addEventListener('click', e => {
+        if (!wrap.contains(e.target)) closeDropdown();
+    });
+
+    loadPatients();
+</script>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

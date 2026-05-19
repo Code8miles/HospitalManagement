@@ -1,0 +1,412 @@
+﻿@model IEnumerable<HospitalManagement.DTOs.ShiftDto>
+
+@{
+    ViewData["Title"] = "Shift Schedule";
+    var shifts = Model.ToList();
+}
+
+<style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        background: #080c10;
+        color: #e2e8f0;
+        font-family: 'DM Mono', monospace;
+        min-height: 100vh;
+    }
+
+    .page-wrapper {
+        min-height: 100vh;
+        background:
+            radial-gradient(ellipse 80% 50% at 20% -10%, rgba(0,200,180,0.08) 0%, transparent 60%),
+            radial-gradient(ellipse 60% 40% at 90% 110%, rgba(0,120,255,0.06) 0%, transparent 60%),
+            #080c10;
+        padding: 48px 24px;
+    }
+
+    .list-shell { max-width: 1100px; margin: 0 auto; }
+
+    .page-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-bottom: 32px;
+        flex-wrap: wrap;
+        gap: 20px;
+        animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .form-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: #00c8b4;
+        margin-bottom: 12px;
+    }
+
+    .form-badge::before {
+        content: '';
+        display: block;
+        width: 6px; height: 6px;
+        background: #00c8b4;
+        border-radius: 50%;
+        box-shadow: 0 0 8px #00c8b4;
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .page-title {
+        font-family: 'Syne', sans-serif;
+        font-size: clamp(28px, 5vw, 42px);
+        font-weight: 800;
+        color: #f1f5f9;
+        letter-spacing: -0.03em;
+    }
+
+    .page-title span { color: #00c8b4; }
+    .record-count { font-size: 12px; color: #334155; margin-top: 6px; }
+
+    /* Summary cards */
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 16px;
+        margin-bottom: 28px;
+        animation: slideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .summary-card {
+        background: rgba(15, 23, 35, 0.9);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 14px;
+        padding: 20px 24px;
+        backdrop-filter: blur(20px);
+    }
+
+    .summary-label {
+        font-size: 10px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+
+    .summary-value {
+        font-family: 'Syne', sans-serif;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+    }
+
+    .sv-white  { color: #f1f5f9; }
+    .sv-teal   { color: #00c8b4; }
+    .sv-gold   { color: #fbbf24; }
+    .sv-purple { color: #a78bfa; }
+    .sv-blue   { color: #60a5fa; }
+
+    .btn-create {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 13px 24px;
+        background: #00c8b4;
+        color: #080c10;
+        font-family: 'Syne', sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .btn-create:hover {
+        background: #00e5cf;
+        transform: translateY(-1px);
+        box-shadow: 0 8px 24px rgba(0,200,180,0.3);
+        color: #080c10;
+        text-decoration: none;
+    }
+
+    .table-card {
+        background: rgba(15, 23, 35, 0.9);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 20px;
+        overflow-x: auto;
+        backdrop-filter: blur(20px);
+        box-shadow: 0 0 0 1px rgba(0,200,180,0.05), 0 24px 80px rgba(0,0,0,0.5);
+        animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+        animation-delay: 0.05s;
+    }
+
+    @@keyframes slideUp {
+        from { opacity: 0; transform: translateY(24px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .shift-table { width: 100%; border-collapse: collapse; min-width: 800px; }
+
+    .shift-table thead tr { border-bottom: 1px solid rgba(255,255,255,0.06); }
+
+    .shift-table thead th {
+        padding: 16px 20px;
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #334155;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .shift-table tbody tr {
+        border-bottom: 1px solid rgba(255,255,255,0.03);
+        transition: background 0.15s ease;
+    }
+
+    .shift-table tbody tr:last-child { border-bottom: none; }
+    .shift-table tbody tr:hover { background: rgba(255,255,255,0.025); }
+
+    .shift-table td {
+        padding: 16px 20px;
+        font-size: 13px;
+        color: #94a3b8;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .staff-name {
+        font-size: 14px;
+        font-weight: 500;
+        color: #e2e8f0;
+    }
+
+    .dept-badge {
+        display: inline-block;
+        padding: 3px 10px;
+        background: rgba(0,120,255,0.1);
+        border: 1px solid rgba(0,120,255,0.2);
+        border-radius: 6px;
+        font-size: 11px;
+        color: #60a5fa;
+    }
+
+    .shift-badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 500;
+    }
+
+    .shift-badge.morning {
+        background: rgba(251,191,36,0.1);
+        border: 1px solid rgba(251,191,36,0.2);
+        color: #fbbf24;
+    }
+
+    .shift-badge.evening {
+        background: rgba(139,92,246,0.1);
+        border: 1px solid rgba(139,92,246,0.2);
+        color: #a78bfa;
+    }
+
+    .shift-badge.night {
+        background: rgba(96,165,250,0.1);
+        border: 1px solid rgba(96,165,250,0.2);
+        color: #60a5fa;
+    }
+
+    .action-group { display: flex; align-items: center; gap: 6px; }
+
+    .btn-view, .btn-edit-sm, .btn-delete {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 14px;
+        font-family: 'DM Mono', monospace;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        border-radius: 8px;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .btn-view {
+        background: rgba(255,255,255,0.05);
+        color: #94a3b8;
+        border: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .btn-view:hover {
+        background: rgba(255,255,255,0.09);
+        color: #e2e8f0;
+        text-decoration: none;
+    }
+
+    .btn-edit-sm {
+        background: rgba(0,200,180,0.1);
+        color: #00c8b4;
+        border: 1px solid rgba(0,200,180,0.2);
+    }
+
+    .btn-edit-sm:hover {
+        background: rgba(0,200,180,0.18);
+        color: #00e5cf;
+        text-decoration: none;
+    }
+
+    .btn-delete {
+        background: rgba(248,113,113,0.08);
+        color: #f87171;
+        border: 1px solid rgba(248,113,113,0.15);
+    }
+
+    .btn-delete:hover { background: rgba(248,113,113,0.15); color: #fca5a5; }
+
+    .empty-state { padding: 64px 32px; text-align: center; }
+    .empty-icon  { font-size: 40px; margin-bottom: 16px; opacity: 0.3; }
+    .empty-text  {
+        font-family: 'Syne', sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+    .empty-sub { font-size: 12px; color: #1e293b; }
+</style>
+
+<div class="page-wrapper">
+    <div class="list-shell">
+
+        <div class="page-header">
+            <div>
+                <div class="form-badge">Shift Management</div>
+                <h1 class="page-title">Shift <span>Schedule</span></h1>
+                <p class="record-count">
+                    @shifts.Count() shift@(shifts.Count() != 1 ? "s" : "") scheduled
+                </p>
+            </div>
+            <a asp-action="Create" class="btn-create">
+                <span style="font-size:18px;line-height:1">+</span> Schedule Shift
+            </a>
+        </div>
+
+        <!-- Summary -->
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="summary-label">Total Shifts</div>
+                <div class="summary-value sv-white">@shifts.Count()</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Morning</div>
+                <div class="summary-value sv-gold">
+                    @shifts.Count(s => s.ShiftType == "MORNING")
+                </div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Evening</div>
+                <div class="summary-value sv-purple">
+                    @shifts.Count(s => s.ShiftType == "EVENING")
+                </div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Night</div>
+                <div class="summary-value sv-blue">
+                    @shifts.Count(s => s.ShiftType == "NIGHT")
+                </div>
+            </div>
+        </div>
+
+        <div class="table-card">
+            @if (!shifts.Any())
+            {
+                <div class="empty-state">
+                    <div class="empty-icon">📅</div>
+                    <div class="empty-text">No shifts scheduled</div>
+                    <div class="empty-sub">Schedule your first shift to get started.</div>
+                </div>
+            }
+            else
+            {
+                <table class="shift-table">
+                    <thead>
+                        <tr>
+                            <th>Staff Name</th>
+                            <th>Department</th>
+                            <th>Shift Type</th>
+                            <th>Phone</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var shift in shifts)
+                        {
+                            var shiftClass = shift.ShiftType?.ToLower() == "morning" ? "morning"
+                                           : shift.ShiftType?.ToLower() == "evening" ? "evening"
+                                           : "night";
+                            <tr>
+                                <td><span class="staff-name">@shift.Name</span></td>
+                                <td><span class="dept-badge">@shift.Department</span></td>
+                                <td>
+                                    <span class="shift-badge @shiftClass">
+                                        @shift.ShiftType
+                                    </span>
+                                </td>
+                                <td>@shift.Phone</td>
+                                <td>@shift.Date.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    <div class="action-group">
+                                        <a asp-action="Detail"
+                                           asp-route-id="@shift.Id"
+                                           class="btn-view">View</a>
+                                        <a asp-action="Edit"
+                                           asp-route-id="@shift.Id"
+                                           class="btn-edit-sm">Edit</a>
+                                        <form asp-action="Delete"
+                                              asp-route-id="@shift.Id"
+                                              method="post"
+                                              style="display:inline;">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit"
+                                                    class="btn-delete"
+                                                    data-name="@shift.Name">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.btn-delete').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            var name = this.getAttribute('data-name');
+            if (!confirm('Delete shift for ' + name + '? This cannot be undone.')) {
+                e.preventDefault();
+            }
+        });
+    });
+</script>

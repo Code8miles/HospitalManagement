@@ -1,0 +1,360 @@
+﻿@model HospitalManagement.DTOs.StoreCollectionDto
+
+@{
+    ViewData["Title"] = "Record Collection";
+    var storeItems = ViewBag.StoreItems as IEnumerable<HospitalManagement.DTOs.StoreItemDto>;
+}
+
+<style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        background: #080c10;
+        color: #e2e8f0;
+        font-family: 'DM Mono', monospace;
+        min-height: 100vh;
+    }
+
+    .page-wrapper {
+        min-height: 100vh;
+        background:
+            radial-gradient(ellipse 80% 50% at 20% -10%, rgba(0,200,180,0.08) 0%, transparent 60%),
+            radial-gradient(ellipse 60% 40% at 90% 110%, rgba(0,120,255,0.06) 0%, transparent 60%),
+            #080c10;
+        padding: 48px 24px;
+    }
+
+    .form-shell { max-width: 620px; margin: 0 auto; }
+
+    .form-header { margin-bottom: 40px; }
+
+    .form-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: #00c8b4;
+        margin-bottom: 16px;
+    }
+
+    .form-badge::before {
+        content: '';
+        display: block;
+        width: 6px; height: 6px;
+        background: #00c8b4;
+        border-radius: 50%;
+        box-shadow: 0 0 8px #00c8b4;
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .form-title {
+        font-family: 'Syne', sans-serif;
+        font-size: clamp(28px, 5vw, 42px);
+        font-weight: 800;
+        color: #f1f5f9;
+        letter-spacing: -0.03em;
+    }
+
+    .form-title span { color: #00c8b4; }
+    .form-subtitle { margin-top: 10px; font-size: 13px; color: #475569; }
+
+    .form-card {
+        background: rgba(15, 23, 35, 0.9);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 20px;
+        padding: 40px;
+        backdrop-filter: blur(20px);
+        box-shadow: 0 0 0 1px rgba(0,200,180,0.05), 0 24px 80px rgba(0,0,0,0.5);
+        animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @@keyframes slideUp {
+        from { opacity: 0; transform: translateY(24px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-label {
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: #334155;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-label::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: rgba(255,255,255,0.04);
+    }
+
+    .fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .field-full { grid-column: 1 / -1; }
+
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+
+    .form-group label {
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #64748b;
+        transition: color 0.2s;
+    }
+
+    .form-group:focus-within label { color: #00c8b4; }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 10px;
+        padding: 12px 16px;
+        font-family: 'DM Mono', monospace;
+        font-size: 14px;
+        color: #e2e8f0;
+        outline: none;
+        transition: all 0.2s ease;
+        -webkit-appearance: none;
+    }
+
+    .form-group select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        padding-right: 36px;
+        cursor: pointer;
+    }
+
+    .form-group select option {
+        background: #0f1723;
+        color: #e2e8f0;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        border-color: #00c8b4;
+        background: rgba(0,200,180,0.04);
+        box-shadow: 0 0 0 3px rgba(0,200,180,0.1);
+    }
+
+    .form-group input[type="date"]::-webkit-calendar-picker-indicator {
+        filter: invert(0.4);
+        cursor: pointer;
+    }
+
+    /* Stock info card */
+    .stock-info {
+        display: none;
+        margin-top: 10px;
+        padding: 12px 16px;
+        background: rgba(0,200,180,0.05);
+        border: 1px solid rgba(0,200,180,0.12);
+        border-radius: 10px;
+        font-size: 12px;
+        color: #475569;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .stock-info.visible { display: flex; }
+
+    .stock-info-item { display: flex; flex-direction: column; gap: 2px; }
+    .stock-info-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #334155; }
+    .stock-info-value {
+        font-family: 'Syne', sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #00c8b4;
+    }
+
+    .text-danger {
+        font-size: 11px;
+        color: #f87171;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .text-danger:not(:empty)::before { content: '⚠'; font-size: 10px; }
+
+    .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 36px;
+        padding-top: 28px;
+        border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .btn-save {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 13px 28px;
+        background: #00c8b4;
+        color: #080c10;
+        font-family: 'Syne', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-save:hover {
+        background: #00e5cf;
+        transform: translateY(-1px);
+        box-shadow: 0 8px 24px rgba(0,200,180,0.3);
+    }
+
+    .btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 13px 24px;
+        background: transparent;
+        color: #475569;
+        font-family: 'DM Mono', monospace;
+        font-size: 13px;
+        text-decoration: none;
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-cancel:hover {
+        color: #94a3b8;
+        border-color: rgba(255,255,255,0.12);
+        background: rgba(255,255,255,0.03);
+        text-decoration: none;
+    }
+
+    @@media (max-width: 580px) {
+        .fields-grid { grid-template-columns: 1fr; }
+        .field-full { grid-column: 1; }
+        .form-card { padding: 24px 20px; }
+    }
+</style>
+
+<div class="page-wrapper">
+    <div class="form-shell">
+        <div class="form-header">
+            <div class="form-badge">New Collection</div>
+            <h1 class="form-title">Record <span>Collection</span></h1>
+            <p class="form-subtitle">Select an item and enter how many were collected.</p>
+        </div>
+
+        <div class="form-card">
+            <form asp-action="Collect" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="section-label">Collection Details</div>
+
+                <div class="fields-grid">
+
+                    <!-- ✅ Dropdown populated from ViewBag.StoreItems -->
+                    <div class="form-group field-full">
+                        <label asp-for="StoreItemId">Item Name</label>
+                        <select asp-for="StoreItemId" id="itemSelect">
+                            <option value="">— Select an item —</option>
+                            @if (storeItems != null)
+                            {
+                                @foreach (var item in storeItems)
+                                {
+                                    <option value="@item.Id"
+                                            data-qty="@item.QuantityLeft"
+                                            data-total="@item.TotalQuantity"
+                                            data-collected="@item.QuantityCollected">
+                                        @item.Name (@item.QuantityLeft left)
+                                    </option>
+                                }
+                            }
+                        </select>
+                        <span asp-validation-for="StoreItemId" class="text-danger"></span>
+
+                        <!-- Live stock info shown after selection -->
+                        <div class="stock-info" id="stockInfo">
+                            <div class="stock-info-item">
+                                <span class="stock-info-label">Total</span>
+                                <span class="stock-info-value" id="infoTotal">—</span>
+                            </div>
+                            <div class="stock-info-item">
+                                <span class="stock-info-label">Collected</span>
+                                <span class="stock-info-value" id="infoCollected">—</span>
+                            </div>
+                            <div class="stock-info-item">
+                                <span class="stock-info-label">Available</span>
+                                <span class="stock-info-value" id="infoLeft">—</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="QuantityCollected"></label>
+                        <input asp-for="QuantityCollected" type="number" min="1" placeholder="0" id="qtyInput" />
+                        <span asp-validation-for="QuantityCollected" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="DateCollected"></label>
+                        <input asp-for="DateCollected" type="date" />
+                        <span asp-validation-for="DateCollected" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-save">
+                        <span style="font-size:16px;line-height:1">+</span> Record Collection
+                    </button>
+                    <a asp-action="Collections" class="btn-cancel">← Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const select = document.getElementById('itemSelect');
+    const stockInfo = document.getElementById('stockInfo');
+    const infoTotal = document.getElementById('infoTotal');
+    const infoCollected = document.getElementById('infoCollected');
+    const infoLeft = document.getElementById('infoLeft');
+    const qtyInput = document.getElementById('qtyInput');
+
+    select.addEventListener('change', function() {
+        const opt = this.options[this.selectedIndex];
+        const qty = opt.getAttribute('data-qty');
+
+        if (qty !== null && this.value !== '') {
+            infoTotal.textContent = opt.getAttribute('data-total');
+            infoCollected.textContent = opt.getAttribute('data-collected');
+            infoLeft.textContent = qty;
+            stockInfo.classList.add('visible');
+            qtyInput.max = qty; // ✅ Prevent entering more than available
+        } else {
+            stockInfo.classList.remove('visible');
+            qtyInput.removeAttribute('max');
+        }
+    });
+</script>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

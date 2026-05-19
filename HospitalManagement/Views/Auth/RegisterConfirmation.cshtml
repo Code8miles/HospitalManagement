@@ -1,0 +1,94 @@
+﻿@{ ViewData["Title"] = "Check Your Email"; Layout = null; }
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Check Email — HospitalManagement</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background:
+                radial-gradient(ellipse 80% 50% at 20% -10%, rgba(0,200,180,0.08) 0%, transparent 60%),
+                #080c10;
+            font-family: 'DM Mono', monospace;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .card {
+            max-width: 460px;
+            width: 100%;
+            background: rgba(15,23,35,0.9);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px;
+            padding: 48px 40px;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 0 0 1px rgba(0,200,180,0.05), 0 24px 80px rgba(0,0,0,0.5);
+        }
+        .icon { font-size: 56px; margin-bottom: 24px; display: block; }
+        .title {
+            font-family: 'Syne', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            color: #f1f5f9;
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+        }
+        .title span { color: #00c8b4; }
+        .message { font-size: 13px; color: #475569; line-height: 1.7; }
+        .email-chip {
+            display: inline-block;
+            margin: 16px 0;
+            padding: 6px 16px;
+            background: rgba(0,200,180,0.08);
+            border: 1px solid rgba(0,200,180,0.15);
+            border-radius: 99px;
+            font-size: 13px;
+            color: #00c8b4;
+        }
+        .divider { height: 1px; background: rgba(255,255,255,0.05); margin: 24px 0; }
+        .resend-text { font-size: 12px; color: #334155; }
+        .resend-text a { color: #00c8b4; text-decoration: none; }
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 20px;
+            padding: 11px 24px;
+            background: transparent;
+            color: #475569;
+            font-family: 'DM Mono', monospace;
+            font-size: 13px;
+            text-decoration: none;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            transition: all 0.2s;
+        }
+        .btn-back:hover { color: #94a3b8; border-color: rgba(255,255,255,0.15); }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <span class="icon">📧</span>
+        <h1 class="title">Check Your <span>Email</span></h1>
+        <p class="message">We sent a confirmation link to:</p>
+        <div class="email-chip">@ViewBag.Email</div>
+        <p class="message">
+            Click the link in your email to activate your account.
+            The link expires in <strong style="color:#e2e8f0;">24 hours</strong>.
+        </p>
+        <div class="divider"></div>
+        <p class="resend-text">
+            Didn't receive it?
+            <a asp-controller="Auth" asp-action="ResendConfirmation">Resend confirmation</a>
+        </p>
+        <a asp-controller="Auth" asp-action="Login" class="btn-back">← Back to Sign In</a>
+    </div>
+</body>
+</html>

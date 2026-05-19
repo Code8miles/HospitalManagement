@@ -1,0 +1,146 @@
+﻿@{ ViewData["Title"] = "Resend Confirmation"; Layout = null; }
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Resend Confirmation — HospitalManagement</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background:
+                radial-gradient(ellipse 80% 50% at 20% -10%, rgba(0,200,180,0.08) 0%, transparent 60%),
+                #080c10;
+            font-family: 'DM Mono', monospace;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .card {
+            max-width: 440px;
+            width: 100%;
+            background: rgba(15,23,35,0.9);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 0 0 1px rgba(0,200,180,0.05), 0 24px 80px rgba(0,0,0,0.5);
+        }
+        .title {
+            font-family: 'Syne', sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+            color: #f1f5f9;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+        }
+        .title span { color: #00c8b4; }
+        .subtitle { font-size: 13px; color: #475569; margin-bottom: 28px; }
+        .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+        .form-group label {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #64748b;
+        }
+        .form-group input {
+            width: 100%;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            padding: 13px 16px;
+            font-family: 'DM Mono', monospace;
+            font-size: 14px;
+            color: #e2e8f0;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .form-group input:focus {
+            border-color: #00c8b4;
+            background: rgba(0,200,180,0.04);
+            box-shadow: 0 0 0 3px rgba(0,200,180,0.1);
+        }
+        .alert-success {
+            padding: 12px 16px;
+            background: rgba(0,200,180,0.08);
+            border: 1px solid rgba(0,200,180,0.2);
+            border-radius: 10px;
+            font-size: 13px;
+            color: #00c8b4;
+            margin-bottom: 20px;
+        }
+        .alert-error {
+            padding: 12px 16px;
+            background: rgba(248,113,113,0.08);
+            border: 1px solid rgba(248,113,113,0.2);
+            border-radius: 10px;
+            font-size: 13px;
+            color: #f87171;
+            margin-bottom: 20px;
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: #00c8b4;
+            color: #080c10;
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            text-transform: uppercase;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-submit:hover {
+            background: #00e5cf;
+            transform: translateY(-1px);
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #334155;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .back-link:hover { color: #475569; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1 class="title">Resend <span>Confirmation</span></h1>
+        <p class="subtitle">Enter your email and we'll send a new confirmation link.</p>
+
+        @if (ViewBag.Success == true)
+        {
+            <div class="alert-success">
+                ✓ Confirmation email sent to <strong>@ViewBag.Email</strong>
+            </div>
+        }
+        else if (ViewBag.Error != null)
+        {
+            <div class="alert-error">@ViewBag.Error</div>
+        }
+
+        <form method="post">
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" name="email" id="email"
+                       value="@ViewBag.Email"
+                       placeholder="you@hospital.org" required />
+            </div>
+            <button type="submit" class="btn-submit">Send Confirmation Email</button>
+        </form>
+
+        <a asp-controller="Auth" asp-action="Login" class="back-link">← Back to Sign In</a>
+    </div>
+</body>
+</html>

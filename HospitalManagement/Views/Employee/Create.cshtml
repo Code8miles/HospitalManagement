@@ -1,0 +1,495 @@
+﻿@model HospitalManagement.DTOs.EmployeeDto
+
+@{
+    ViewData["Title"] = Model?.Id > 0 ? "Edit Employee" : "Create New Employee";
+    bool isEdit = Model?.Id > 0;
+}
+
+<style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        background: #080c10;
+        color: #e2e8f0;
+        font-family: 'DM Mono', monospace;
+        min-height: 100vh;
+    }
+
+    .page-wrapper {
+        min-height: 100vh;
+        background:
+            radial-gradient(ellipse 80% 50% at 20% -10%, rgba(0,200,180,0.08) 0%, transparent 60%),
+            radial-gradient(ellipse 60% 40% at 90% 110%, rgba(0,120,255,0.06) 0%, transparent 60%),
+            #080c10;
+        padding: 48px 24px;
+    }
+
+    .form-shell { max-width: 680px; margin: 0 auto; }
+    .form-header { margin-bottom: 40px; }
+
+    .form-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: #00c8b4;
+        margin-bottom: 16px;
+    }
+
+    .form-badge::before {
+        content: '';
+        display: block;
+        width: 6px; height: 6px;
+        background: #00c8b4;
+        border-radius: 50%;
+        box-shadow: 0 0 8px #00c8b4;
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .form-title {
+        font-family: 'Syne', sans-serif;
+        font-size: clamp(28px, 5vw, 42px);
+        font-weight: 800;
+        line-height: 1.1;
+        color: #f1f5f9;
+        letter-spacing: -0.03em;
+    }
+
+    .form-title span { color: #00c8b4; }
+
+    .form-subtitle {
+        margin-top: 10px;
+        font-size: 13px;
+        color: #475569;
+        letter-spacing: 0.02em;
+    }
+
+    .form-card {
+        background: rgba(15, 23, 35, 0.9);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 20px;
+        padding: 40px;
+        backdrop-filter: blur(20px);
+        box-shadow:
+            0 0 0 1px rgba(0,200,180,0.05),
+            0 24px 80px rgba(0,0,0,0.5),
+            inset 0 1px 0 rgba(255,255,255,0.05);
+        animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @@keyframes slideUp {
+        from { opacity: 0; transform: translateY(24px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-label {
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: #334155;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-label::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: rgba(255,255,255,0.04);
+    }
+
+    .fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .field-full  { grid-column: 1 / -1; }
+    .section-gap { margin-top: 32px; }
+
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+
+    .form-group label {
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #64748b;
+        transition: color 0.2s;
+    }
+
+    .form-group:focus-within label { color: #00c8b4; }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 10px;
+        padding: 12px 16px;
+        font-family: 'DM Mono', monospace;
+        font-size: 14px;
+        color: #e2e8f0;
+        outline: none;
+        transition: all 0.2s ease;
+        -webkit-appearance: none;
+    }
+
+    /* ✅ Dropdown arrow */
+    .form-group select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        background-color: rgba(255,255,255,0.03);
+        padding-right: 36px;
+        cursor: pointer;
+    }
+
+    .form-group select option {
+        background: #0f1723;
+        color: #e2e8f0;
+    }
+
+    .form-group select option[disabled] {
+        color: #334155;
+    }
+
+    /* ✅ optgroup label styling */
+    .form-group select optgroup {
+        color: #475569;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        border-color: #00c8b4;
+        background: rgba(0,200,180,0.04);
+        box-shadow: 0 0 0 3px rgba(0,200,180,0.1);
+    }
+
+    .form-group input:not(:placeholder-shown):not(:focus) {
+        border-color: rgba(255,255,255,0.12);
+        background: rgba(255,255,255,0.05);
+    }
+
+    .form-group input[type="date"]::-webkit-calendar-picker-indicator {
+        filter: invert(0.4);
+        cursor: pointer;
+    }
+
+    .text-danger {
+        font-size: 11px;
+        color: #f87171;
+        letter-spacing: 0.02em;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .text-danger:not(:empty)::before {
+        content: '⚠';
+        font-size: 10px;
+    }
+
+    .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 36px;
+        padding-top: 28px;
+        border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .btn-save {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 13px 28px;
+        background: #00c8b4;
+        color: #080c10;
+        font-family: 'Syne', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-save::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+        opacity: 0;
+        transition: opacity 0.2s;
+    }
+
+    .btn-save:hover {
+        background: #00e5cf;
+        transform: translateY(-1px);
+        box-shadow: 0 8px 24px rgba(0,200,180,0.3);
+    }
+
+    .btn-save:hover::before { opacity: 1; }
+    .btn-save:active { transform: translateY(0); }
+
+    .btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 13px 24px;
+        background: transparent;
+        color: #475569;
+        font-family: 'DM Mono', monospace;
+        font-size: 13px;
+        text-decoration: none;
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-cancel:hover {
+        color: #94a3b8;
+        border-color: rgba(255,255,255,0.12);
+        background: rgba(255,255,255,0.03);
+        text-decoration: none;
+    }
+
+    .btn-icon { font-size: 16px; line-height: 1; }
+
+    @@media (max-width: 580px) {
+        .fields-grid { grid-template-columns: 1fr; }
+        .field-full  { grid-column: 1; }
+        .form-card   { padding: 24px 20px; }
+    }
+</style>
+
+<div class="page-wrapper">
+    <div class="form-shell">
+
+        <div class="form-header">
+            <div class="form-badge">
+                @(isEdit ? "Editing record" : "New record")
+            </div>
+            <h1 class="form-title">
+                @if (isEdit) { <text>Edit <span>Employee</span></text> }
+                else { <text>Add <span>Employee</span></text> }
+            </h1>
+            <p class="form-subtitle">
+                @(isEdit ? "Update the employee's information below." : "Fill in the details to register a new employee.")
+            </p>
+        </div>
+
+        <div class="form-card">
+            <form asp-action="@(isEdit ? "Edit" : "Create")" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+
+                <div class="section-label">Personal Info</div>
+
+                <div class="fields-grid">
+                    <div class="form-group field-full">
+                        <label asp-for="FullName"></label>
+                        <input asp-for="FullName" placeholder="e.g. Dr. Amara Okafor" />
+                        <span asp-validation-for="FullName" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Email"></label>
+                        <input asp-for="Email" type="email" placeholder="name@hospital.org" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Phone"></label>
+                        <input asp-for="Phone" placeholder="e.g. +234 800 000 0000" />
+                        <span asp-validation-for="Phone" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="HireDate"></label>
+                        <input asp-for="HireDate" type="date" />
+                        <span asp-validation-for="HireDate" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Salary"></label>
+                        <input asp-for="Salary" type="number" step="0.01" placeholder="0.00" />
+                        <span asp-validation-for="Salary" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="section-gap">
+                    <div class="section-label">Role & Department</div>
+                </div>
+
+                <div class="fields-grid">
+
+                    <!-- ✅ Department Dropdown -->
+                    <div class="form-group">
+                        <label asp-for="Department"></label>
+                        <select asp-for="Department">
+                            <option value="" disabled selected>— Select department —</option>
+                            <optgroup label="Clinical">
+                                <option>CONSULTING</option>
+                                <option>PHARMACY</option>
+                                <option>LABORATORY</option>
+                                <option>THEATRE</option>
+                                <option>RADIOLOGY</option>
+                                <option>PHYSIOTHERAPY</option>
+                                <option>MATERNITY</option>
+                                <option>EMERGENCY</option>
+                                <option>PAEDIATRICS</option>
+                                <option>INTENSIVE CARE UNIT</option>
+                            </optgroup>
+                            <optgroup label="Administrative">
+                                <option>ADMINISTRATION</option>
+                                <option>HUMAN RESOURCES</option>
+                                <option>FINANCE</option>
+                                <option>RECORDS</option>
+                                <option>IT</option>
+                            </optgroup>
+                            <optgroup label="Support">
+                                <option>SECURITY</option>
+                                <option>CLEANING</option>
+                                <option>MAINTENANCE</option>
+                                <option>LAUNDRY</option>
+                                <option>KITCHEN</option>
+                                <option>MORTUARY</option>
+                            </optgroup>
+                             <optgroup label="VOLUNTEER">
+                                <option>VOLUNTEER</option>
+                            </optgroup>
+                        </select>
+                        <span asp-validation-for="Department" class="text-danger"></span>
+                    </div>
+
+                    <!-- ✅ Position Dropdown -->
+                    <div class="form-group">
+                        <label asp-for="Position"></label>
+                        <select asp-for="Position" id="positionSelect">
+                            <option value="" disabled selected>— Select position —</option>
+
+                            <optgroup label="Consulting">
+                                <option>CONSULTANT</option>
+                                <option>SENIOR CONSULTANT I</option>
+                                <option>SENIOR CONSULTANT II</option>
+                                <option>SENIOR CONSULTANT III</option>
+                                <option>HOUSE OFFICER</option>
+                                <option>MEDICAL OFFICER</option>
+                            </optgroup>
+
+                            <optgroup label="Nursing">
+                                <option>NURSE I</option>
+                                <option>NURSE II</option>
+                                <option>NURSE III</option>
+                                <option>SENIOR NURSE I</option>
+                                <option>SENIOR NURSE II</option>
+                                <option>MATRON</option>
+                            </optgroup>
+
+                            <optgroup label="Pharmacy">
+                                <option>PHARMACIST I</option>
+                                <option>PHARMACIST II</option>
+                                <option>PHARMACIST III</option>
+                                <option>PHARMACY TECHNICIAN I</option>
+                                <option>PHARMACY TECHNICIAN II</option>
+                            </optgroup>
+
+                            <optgroup label="Laboratory">
+                                <option>LAB SCIENTIST I</option>
+                                <option>LAB SCIENTIST II</option>
+                                <option>LAB SCIENTIST III</option>
+                                <option>LAB TECHNICIAN I</option>
+                                <option>LAB TECHNICIAN II</option>
+                            </optgroup>
+
+                            <optgroup label="Radiology">
+                                <option>RADIOGRAPHER I</option>
+                                <option>RADIOGRAPHER II</option>
+                                <option>RADIOGRAPHER III</option>
+                            </optgroup>
+
+                            <optgroup label="Physiotherapy">
+                                <option>PHYSIOTHERAPIST I</option>
+                                <option>PHYSIOTHERAPIST II</option>
+                                <option>PHYSIOTHERAPIST III</option>
+                            </optgroup>
+
+                            <optgroup label="Administration">
+                                <option>ADMINISTRATOR I</option>
+                                <option>ADMINISTRATOR II</option>
+                                <option>RECORDS OFFICER I</option>
+                                <option>RECORDS OFFICER II</option>
+                                <option>HR OFFICER I</option>
+                                <option>HR OFFICER II</option>
+                                <option>ACCOUNTANT I</option>
+                                <option>ACCOUNTANT II</option>
+                                <option>IT OFFICER I</option>
+                                <option>IT OFFICER II</option>
+                            </optgroup>
+
+                            <optgroup label="Security">
+                                <option>SECURITY I</option>
+                                <option>SECURITY II</option>
+                                <option>SECURITY III</option>
+                            </optgroup>
+
+                            <optgroup label="Cleaning">
+                                <option>CLEANER I</option>
+                                <option>CLEANER II</option>
+                                <option>CLEANER III</option>
+                            </optgroup>
+
+                            <optgroup label="Support">
+                                <option>MAINTENANCE OFFICER I</option>
+                                <option>MAINTENANCE OFFICER II</option>
+                                <option>COOK I</option>
+                                <option>COOK II</option>
+                                <option>LAUNDRY OFFICER I</option>
+                                <option>LAUNDRY OFFICER II</option>
+                                <option>MORTUARY ATTENDANT I</option>
+                                <option>MORTUARY ATTENDANT II</option>
+                            </optgroup>
+                            <optgroup label="Support">
+                                <option>VOLUNTEER I</option>
+                                <option>VOLUNTEER II</option>
+                                <option>VOLUNTEER III</option>
+                            </optgroup>
+
+                        </select>
+                        <span asp-validation-for="Position" class="text-danger"></span>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-save">
+                        <span class="btn-icon">@(isEdit ? "↗" : "+")</span>
+                        @(isEdit ? "Save Changes" : "Create Employee")
+                    </button>
+                    <a asp-action="Index" class="btn-cancel">
+                        <span class="btn-icon">←</span> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

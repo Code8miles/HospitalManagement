@@ -1,0 +1,442 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>@ViewData["Title"] - HospitalManagement</title>
+
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+:root{
+--primary:#00ffe0;
+--secondary:#3b82f6;
+--accent:#8b5cf6;
+--dark:#020617;
+--card:rgba(15,23,42,.65);
+--border:rgba(255,255,255,.08);
+--text:#e2e8f0;
+--muted:#94a3b8;
+}
+
+html,body{
+min-height:100%;
+font-family:'Space Grotesk',sans-serif;
+background:
+radial-gradient(circle at 20% 20%, rgba(0,255,224,.08), transparent 30%),
+radial-gradient(circle at 80% 70%, rgba(59,130,246,.08), transparent 35%),
+linear-gradient(145deg,#020617,#0f172a);
+color:var(--text);
+overflow-x:hidden;
+}
+
+body::before,
+body::after{
+content:"";
+position:fixed;
+border-radius:50%;
+filter:blur(100px);
+z-index:-1;
+opacity:.4;
+}
+
+body::before{
+width:300px;
+height:300px;
+background:#00ffe0;
+top:-80px;
+left:-80px;
+animation:floatGlow 12s infinite alternate;
+}
+
+body::after{
+width:350px;
+height:350px;
+background:#2563eb;
+bottom:-120px;
+right:-100px;
+animation:floatGlow 15s infinite alternate;
+}
+
+@@keyframes floatGlow{
+from{transform:translateY(0) scale(1);}
+to{transform:translateY(40px) scale(1.1);}
+}
+
+/* Sidebar */
+.sidebar{
+position:fixed;
+left:20px;
+top:20px;
+bottom:20px;
+width:250px;
+background:rgba(15,23,42,.75);
+backdrop-filter:blur(30px);
+border:1px solid rgba(255,255,255,.08);
+border-radius:30px;
+padding:30px 20px;
+box-shadow:0 0 35px rgba(0,255,224,.08);
+z-index:1000;
+overflow-y:auto;
+}
+
+.sidebar-logo{
+display:flex;
+align-items:center;
+gap:14px;
+margin-bottom:40px;
+}
+
+.logo-icon{
+width:54px;
+height:54px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:24px;
+border-radius:16px;
+background:linear-gradient(135deg,#00ffe0,#2563eb);
+color:#02131a;
+box-shadow:0 0 20px rgba(0,255,224,.25);
+}
+
+.logo-text{
+font-family:'Syne';
+font-size:22px;
+font-weight:800;
+}
+
+.logo-text span{
+color:#00ffe0;
+}
+
+.sidebar a{
+display:flex;
+align-items:center;
+padding:15px 18px;
+margin-bottom:12px;
+border-radius:15px;
+text-decoration:none;
+color:#94a3b8;
+font-weight:600;
+transition:.3s;
+}
+
+.sidebar a:hover,
+.sidebar a.active{
+background:linear-gradient(
+90deg,
+rgba(0,255,224,.12),
+rgba(59,130,246,.06)
+);
+color:white;
+transform:translateX(5px);
+}
+
+.create-btn{
+margin-top:30px;
+display:block;
+text-align:center;
+padding:15px;
+border-radius:16px;
+background:linear-gradient(135deg,#00ffe0,#2563eb);
+color:#03141b !important;
+font-weight:800;
+box-shadow:0 10px 30px rgba(0,255,224,.18);
+}
+
+/* Top Header */
+.topbar{
+margin-left:290px;
+margin-top:20px;
+margin-right:20px;
+height:75px;
+padding:0 30px;
+border-radius:24px;
+background:rgba(8,15,30,.7);
+backdrop-filter:blur(30px);
+border:1px solid rgba(255,255,255,.08);
+display:flex;
+align-items:center;
+justify-content:space-between;
+}
+
+.command-search{
+width:420px;
+padding:16px 22px;
+border:none;
+outline:none;
+border-radius:18px;
+background:rgba(255,255,255,.04);
+color:white;
+}
+
+.system-status{
+display:flex;
+align-items:center;
+gap:10px;
+font-size:14px;
+color:#86efac;
+}
+
+.live-dot{
+width:10px;
+height:10px;
+border-radius:50%;
+background:#00ff99;
+box-shadow:0 0 15px #00ff99;
+animation:blink 2s infinite;
+}
+
+@@keyframes blink{
+50%{opacity:.35;}
+}
+
+.site-main{
+margin-left:290px;
+padding:35px;
+min-height:calc(100vh - 140px);
+}
+
+.stats-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:30px;
+margin-bottom:35px;
+}
+
+.stat-card{
+padding:40px;
+border-radius:28px;
+background:rgba(255,255,255,.03);
+backdrop-filter:blur(25px);
+border:1px solid rgba(255,255,255,.06);
+box-shadow:0 10px 30px rgba(0,0,0,.3);
+transition:.35s;
+}
+
+.stat-card:hover{
+transform:translateY(-8px);
+box-shadow:0 0 30px rgba(0,255,224,.12);
+}
+
+.stat-card h2{
+font-size:48px;
+font-family:'Syne';
+margin-bottom:12px;
+background:linear-gradient(90deg,#00ffe0,#60a5fa);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+.stat-card p{
+color:#94a3b8;
+}
+
+.activity-feed{
+display:flex;
+gap:20px;
+flex-wrap:wrap;
+padding:25px 30px;
+border-radius:24px;
+background:rgba(15,23,42,.55);
+border:1px solid rgba(255,255,255,.06);
+margin-bottom:30px;
+}
+
+.activity-feed span{
+padding:12px 18px;
+border-radius:14px;
+background:rgba(255,255,255,.03);
+}
+
+.site-footer{
+margin-left:290px;
+padding:35px;
+display:flex;
+justify-content:space-between;
+flex-wrap:wrap;
+color:#64748b;
+border-top:1px solid rgba(255,255,255,.05);
+}
+
+.site-footer a{
+color:#94a3b8;
+text-decoration:none;
+}
+
+.site-footer a:hover{
+color:#00ffe0;
+}
+
+@@media(max-width:900px){
+
+.sidebar{
+position:relative;
+width:95%;
+left:auto;
+top:auto;
+bottom:auto;
+margin:20px auto;
+}
+
+.topbar,
+.site-main,
+.site-footer{
+margin-left:0;
+}
+
+.command-search{
+width:100%;
+max-width:260px;
+}
+
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+
+<div class="sidebar-logo">
+<div class="logo-icon">⚕</div>
+<div class="logo-text">
+Hospital<span>Mgmt</span>
+</div>
+</div>
+
+<a asp-controller="Home" asp-action="Index">Dashboard</a>
+<a asp-controller="Employee" asp-action="Index">Employees</a>
+<a asp-controller="Finance" asp-action="Index">Finance</a>
+<a asp-controller="Store" asp-action="Index">Store</a>
+<a asp-controller="Shift" asp-action="Index">📅 Shifts</a>
+<a asp-controller="Admission" asp-action="Index">🏥 Admissions</a>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <a asp-controller="Home"      asp-action="Index">🏠 Dashboard</a>
+    <a asp-controller="Employee"  asp-action="Index">👥 Employees</a>
+    <a asp-controller="Finance"   asp-action="Index">💳 Finance</a>
+    <a asp-controller="Store"     asp-action="Index">📦 Store</a>
+    <a asp-controller="Attendance" asp-action="Index">🕐 Attendance</a>
+    <a asp-controller="Shift"     asp-action="Index">📅 Shifts</a>
+    <a asp-controller="Admission" asp-action="Index">🏥 Admissions</a>
+
+    <form asp-controller="Auth" asp-action="Logout" method="post" style="margin-top:auto;">
+        @Html.AntiForgeryToken()
+        <button type="submit" style="
+            width:100%;
+            padding:14px 18px;
+            margin-top:20px;
+            background:rgba(248,113,113,0.08);
+            border:1px solid rgba(248,113,113,0.15);
+            border-radius:15px;
+            color:#f87171;
+            font-family:inherit;
+            font-size:14px;
+            font-weight:600;
+            cursor:pointer;
+            text-align:left;
+            transition:.3s;
+        ">
+            🚪 Sign Out
+        </button>
+    </form>
+}
+else
+{
+    <a asp-controller="Auth" asp-action="Login">🔑 Sign In</a>
+    <a asp-controller="Auth" asp-action="Register">📝 Register</a>
+}
+
+<!-- Added Attendance -->
+<a asp-controller="Attendance" asp-action="Index">
+Attendance
+</a>
+
+<a asp-controller="Home" asp-action="Privacy">
+Privacy
+</a>
+
+<a asp-controller="Employee"
+asp-action="Create"
+class="create-btn">
++ New Employee
+</a>
+
+</aside>
+
+
+<header class="topbar">
+
+<input
+class="command-search"
+placeholder="Search employees, patients, inventory..." />
+
+<div class="system-status">
+<div class="live-dot"></div>
+System Online
+</div>
+
+</header>
+
+
+<main class="site-main">
+
+<div class="stats-grid">
+</div>
+
+@RenderBody()
+
+</main>
+
+
+<footer class="site-footer">
+<div>
+© 2026 HospitalManagement • Intelligent Care Platform
+</div>
+
+<div>
+<a asp-controller="Home"
+asp-action="Privacy">
+Privacy Policy
+</a>
+</div>
+</footer>
+
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+
+<script>
+const currentPath=window.location.pathname.toLowerCase();
+
+document.querySelectorAll('.sidebar a').forEach(link=>{
+const href=link.getAttribute('href')?.toLowerCase();
+
+if(href && currentPath.startsWith(href) && href!='/'){
+link.classList.add('active');
+}
+});
+</script>
+
+@await RenderSectionAsync("Scripts", required:false)
+
+</body>
+</html>
